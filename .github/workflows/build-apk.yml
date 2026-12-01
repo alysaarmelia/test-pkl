@@ -15,7 +15,7 @@ on:
       - "**.md"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: build-apk-${{ github.ref }}
@@ -61,6 +61,16 @@ jobs:
           mkdir -p dist
           cp build/app/outputs/flutter-apk/app-release.apk "dist/cvm-digital-${GITHUB_SHA::7}.apk"
           ls -lh dist
+
+      - name: Buat GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.0 dist/*.apk \
+            --repo "${GITHUB_REPOSITORY}" \
+            --target 99f5ed54124c11c828988068f7da96edcbc50cff \
+            --title "v1.0.0" \
+            --notes "APK Flutter (release) dibangun dari commit 99f5ed5. Ditandatangani kunci debug bila key.properties tidak tersedia."
 
       - name: Unggah APK
         uses: actions/upload-artifact@v4
