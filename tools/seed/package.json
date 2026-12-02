@@ -1,0 +1,16 @@
+{
+  "name": "cvm-seed",
+  "private": true,
+  "description": "Seeder database Firestore untuk CVM Digital",
+  "main": "seed.js",
+  "scripts": {
+    "seed": "node seed.js --key ./serviceAccountKey.json",
+    "clean": "node seed.js --key ./serviceAccountKey.json --clean"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.7.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
