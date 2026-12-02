@@ -66,11 +66,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.0.0 dist/*.apk \
+          if grep -q demo-cvm android/app/google-services.json; then echo "Konfigurasi masih PALSU, release dibatalkan"; exit 1; fi
+          gh release create v1.0.1 dist/*.apk \
             --repo "${GITHUB_REPOSITORY}" \
             --target 99f5ed54124c11c828988068f7da96edcbc50cff \
-            --title "v1.0.0" \
-            --notes "APK Flutter (release) dibangun dari commit 99f5ed5. Ditandatangani kunci debug bila key.properties tidak tersedia."
+            --title "v1.0.1" \
+            --notes "APK Flutter (release) dari commit 99f5ed5, terhubung ke proyek Firebase cvm-digital-df46e. Menggantikan v1.0.0 yang memakai konfigurasi palsu. Ditandatangani kunci debug."
 
       - name: Unggah APK
         uses: actions/upload-artifact@v4
