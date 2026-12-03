@@ -311,11 +311,11 @@ def log_black(ui, server, meta, info, env, ts_server):
         daftar = per_id[i]
         st = "gagal" if any(t["status"] == "gagal" for _, t in daftar) else "berhasil"
         hasil_kasus[i] = st
-        L += baris_item(f"  [{STATUS[st]:<6}] {i}  ", m.get("skenario", "") or BB_RE.sub("", daftar[0][1]["nama"]).strip(" |:-"))
+        L += baris_item(f"  [{STATUS[st]:<6}] {i}  ", m.get("skenario", "") or BB_RE.sub("", daftar[0][1]["nama"]).strip(" |:-/"))
         if m.get("harap"):
             L += bungkus("Diharapkan : " + m["harap"], 13)
         for sisi, t in daftar:
-            nama = BB_RE.sub("", t["nama"]).strip(" |:-")
+            nama = BB_RE.sub("", t["nama"]).strip(" |:-/")
             L += baris_item(f"             - [{sisi:<6}] {STATUS[t['status']]:<6} {dur(t['ms'])}  ", nama)
             if t["status"] == "gagal":
                 L += bungkus("Temuan: " + t["galat"], 26)
@@ -374,12 +374,14 @@ def main():
     ap.add_argument("--output", required=True)
     ap.add_argument("--run-url", default="")
     ap.add_argument("--commit", default="")
+    ap.add_argument("--waktu", default="", help="ISO waktu UTC; default sekarang")
     a = ap.parse_args()
     base, out = Path(a.input), Path(a.output)
     out.mkdir(parents=True, exist_ok=True)
     wb_meta, bb_meta = baca_excel(a.excel)
     env = baca_env(base)
-    info = dict(waktu=datetime.now(WITA).strftime("%d-%m-%Y %H:%M:%S WITA"), run_url=a.run_url, commit=a.commit[:12])
+    t0 = datetime.fromisoformat(a.waktu.replace("Z", "+00:00")) if a.waktu else datetime.now(timezone.utc)
+    info = dict(waktu=t0.astimezone(WITA).strftime("%d-%m-%Y %H:%M:%S WITA"), run_url=a.run_url, commit=a.commit[:12])
 
     wb_tes, wb_muat, ui_tes = [], {}, []
     for p in base.rglob("*.jsonl"):
