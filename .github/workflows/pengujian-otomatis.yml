@@ -54,6 +54,15 @@ jobs:
           # Kegagalan uji dicatat di berkas hasil; langkah ini tidak menggagalkan job.
           exit 0
 
+      - name: Catat lingkungan White Box
+        if: always()
+        run: |
+          {
+            echo "Runner        : $(lsb_release -ds) ($(uname -m))"
+            flutter --version --machine | python3 -c "import json,sys; d=json.load(sys.stdin); print('Flutter SDK   :', d['frameworkVersion'], '(channel', d['channel'] + ')'); print('Dart SDK      :', d['dartSdkVersion'])"
+          } > tools_ci/out/white_box.env.txt
+          cat tools_ci/out/white_box.env.txt
+
       - name: Unggah hasil White Box
         if: always()
         uses: actions/upload-artifact@v4
@@ -110,6 +119,19 @@ jobs:
       - name: Uji Cloud Functions (logika offline, firebase-admin di-mock; tanpa emulator)
         continue-on-error: true
         run: npm --prefix tests_ci/functions test
+
+      - name: Catat lingkungan server
+        if: always()
+        run: |
+          mkdir -p tests_ci/results
+          {
+            echo "Runner        : $(lsb_release -ds) ($(uname -m))"
+            echo "Node.js       : $(node --version)"
+            echo "firebase-tools: $(firebase --version)"
+            echo "Java (emulator): $(java -version 2>&1 | head -1)"
+            echo "Jest          : $(npm --prefix tests_ci/functions exec -- jest --version 2>/dev/null)"
+          } > tests_ci/results/server.env.txt
+          cat tests_ci/results/server.env.txt
 
       - name: Unggah hasil JUnit server
         if: always()
@@ -208,6 +230,18 @@ jobs:
           disable-animations: true
           script: bash tools_ci/jalankan_integration.sh
 
+      - name: Catat lingkungan UI
+        if: always()
+        run: |
+          mkdir -p tools_ci/out
+          {
+            echo "Runner        : $(lsb_release -ds) ($(uname -m))"
+            flutter --version --machine | python3 -c "import json,sys; d=json.load(sys.stdin); print('Flutter SDK   :', d['frameworkVersion'], '(channel', d['channel'] + ')'); print('Dart SDK      :', d['dartSdkVersion'])"
+            echo "Emulator      : Android API 34 (google_apis, x86_64), profil Pixel 6, RAM 4 GB"
+            echo "firebase-tools: $(firebase --version)"
+          } > tools_ci/out/ui_lingkungan.env.txt
+          cat tools_ci/out/ui_lingkungan.env.txt
+
       - name: Unggah hasil UI
         if: always()
         uses: actions/upload-artifact@v4
@@ -260,6 +294,26 @@ jobs:
           fi
           python tools_ci/parse_results.py "${args[@]}"
 
+      - name: Susun log pengujian profesional
+        if: always()
+        run: |
+          python tools_ci/log_profesional.py --input tools_ci/in \
+            --excel tools_ci/templat/Hasil_Pengujian.xlsx --output tools_ci/out/log \
+            --run-url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            --commit "${GITHUB_SHA}"
+
+      - name: "LOG: White Box"
+        if: always()
+        run: cat tools_ci/out/log/LOG_WHITE_BOX.txt
+
+      - name: "LOG: Black Box"
+        if: always()
+        run: cat tools_ci/out/log/LOG_BLACK_BOX.txt
+
+      - name: "LOG: Server tambahan"
+        if: always()
+        run: cat tools_ci/out/log/LOG_SERVER_TAMBAHAN.txt 2>/dev/null || echo "Tidak ada"
+
       - name: Ringkasan di halaman job
         if: always()
         run: |
@@ -281,6 +335,7 @@ jobs:
           path: |
             tools_ci/out/rekap.json
             tools_ci/out/Hasil_Pengujian_terisi.xlsx
+            tools_ci/out/log/
           if-no-files-found: warn
 
       - name: Simpan hasil ke cabang hasil-pengujian (bisa dibaca tanpa unduh artefak)
@@ -291,6 +346,7 @@ jobs:
           mkdir -p "$tujuan/mentah"
           cp tools_ci/out/rekap.json tools_ci/out/Hasil_Pengujian_terisi.xlsx "$tujuan/" 2>/dev/null || true
           cp -r tools_ci/in/. "$tujuan/mentah/" 2>/dev/null || true
+          cp -r tools_ci/out/log "$tujuan/log" 2>/dev/null || true
           cd "$tujuan"
           {
             echo "# Hasil Pengujian Otomatis"
