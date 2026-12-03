@@ -1,0 +1,138 @@
+====================================================================================================
+                    SISTEM INFORMASI MANAJEMEN OPERASIONAL PT CIPTA VERA MANDIRI
+====================================================================================================
+  Dokumen   : LOG PENGUJIAN SERVER TAMBAHAN (aturan keamanan tanpa ID Black Box)
+  Dijalankan: 03-12-2026 17:34:12 WITA
+  Pelaksana : GitHub Actions (otomatis, tanpa campur tangan manusia)
+  Run       : https://github.com/alysaarmelia/test-pkl/actions/runs/47074415128
+  Commit    : 38bd48c1b9ff
+
+  LINGKUNGAN PENGUJIAN
+    Runner        : Ubuntu 26.04.1 LTS (x86_64)
+    Node.js       : v20.20.2
+    firebase-tools: 15.38.0
+    Java (emulator): openjdk version "21.0.13.1" 2026-11-17 LTS
+    Jest          : 29.7.0
+====================================================================================================
+
+  >> users/{uid} (profil, PIN, peran)
+     [LULUS ]   279 ms  RULE-01 pegawai tidak dapat mengubah profil pegawai lain
+     [LULUS ]    74 ms  RULE-02 pengguna tanpa login tidak dapat membaca profil
+     [LULUS ]    70 ms  RULE-03 pengguna tanpa login tidak dapat mengubah profil
+     [GAGAL ]    66 ms  RULE-04 [TEMUAN] pemilik TIDAK boleh menaikkan peran dirinya menjadi
+                        superAdmin
+                        Temuan: Server MENERIMA permintaan yang seharusnya DITOLAK (aturan keamanan
+                        terlalu longgar).
+     [GAGAL ]    65 ms  RULE-05 [TEMUAN] pemilik TIDAK boleh menambah peran modul (attendance) untuk
+                        dirinya sendiri
+                        Temuan: Server MENERIMA permintaan yang seharusnya DITOLAK (aturan keamanan
+                        terlalu longgar).
+     [GAGAL ]    64 ms  RULE-06 [TEMUAN] pengguna baru TIDAK boleh membuat dokumen profil sendiri
+                        berisi roles.superAdmin=true
+                        Temuan: Server MENERIMA permintaan yang seharusnya DITOLAK (aturan keamanan
+                        terlalu longgar).
+     [GAGAL ]    70 ms  RULE-07 [TEMUAN] admin peran 'users' dapat mengubah nama/PIN pengguna lain
+                        (fitur tab Pengguna)
+                        Temuan: Server MENOLAK permintaan yang seharusnya DITERIMA
+                        (PERMISSION_DENIED).
+     [LULUS ]    95 ms  RULE-08 hanya admin/superAdmin yang dapat menghapus dokumen pengguna
+
+  >> chats dan messages
+     [LULUS ]   121 ms  RULE-09 non-anggota tidak dapat membaca maupun mengirim pesan pada chat
+                        orang lain
+     [LULUS ]    87 ms  RULE-09b pengirim tidak dapat memalsukan senderId pegawai lain
+     [GAGAL ]    61 ms  RULE-10 [TEMUAN] non-anggota TIDAK boleh membaca dokumen chat (metadata,
+                        daftar anggota) milik orang lain
+                        Temuan: Server MENERIMA permintaan yang seharusnya DITOLAK (aturan keamanan
+                        terlalu longgar).
+     [LULUS ]    84 ms  RULE-11 non-anggota tidak dapat mengubah dokumen chat orang lain
+     [LULUS ]    64 ms  RULE-11b pengguna tanpa login tidak dapat membuat chat
+
+  >> users/{uid}/attendance dan attendance_feed (presensi)
+     [LULUS ]   105 ms  RULE-12 pegawai tidak dapat menulis presensi atas nama pegawai lain
+     [LULUS ]    78 ms  RULE-13 dokumen presensi dengan field di luar daftar yang diizinkan ditolak
+     [LULUS ]    92 ms  RULE-14 pemilik tidak dapat mengubah atau menghapus rekaman presensinya
+                        setelah tersimpan
+     [LULUS ]    63 ms  RULE-15 pegawai tidak dapat membaca presensi pegawai lain
+     [LULUS ]    73 ms  RULE-16 pengguna tanpa login tidak dapat membaca/menulis presensi
+     [LULUS ]   110 ms  RULE-17 feed presensi hanya dibaca admin/peran attendance, bukan pegawai
+                        biasa
+
+  >> attendance_windows dan admin_signals (jadwal absen manual)
+     [LULUS ]    53 ms  RULE-18 pengguna tanpa login tidak dapat membaca jadwal absen
+     [LULUS ]   122 ms  RULE-19 pegawai biasa tidak dapat membuat, mengubah, atau menghapus jadwal
+                        absen
+     [LULUS ]    69 ms  RULE-20 jadwal dengan field di luar daftar atau tipe salah ditolak (admin)
+     [LULUS ]   101 ms  RULE-21 pegawai biasa tidak dapat menulis atau membaca admin_signals; sinyal
+                        tidak dapat diubah
+
+  >> leave_requests (cuti dan izin)
+     [LULUS ]   101 ms  RULE-22 pegawai tidak dapat mengajukan atas nama pegawai lain, langsung
+                        berstatus approved, atau dengan jenis tak dikenal
+     [LULUS ]    93 ms  RULE-23 pemilik tidak dapat menyetujui sendiri atau menghapus pengajuannya;
+                        admin peran lain (attendance) tidak dapat memutus
+
+  >> material_requests (order bahan)
+     [LULUS ]    71 ms  RULE-24 permintaan material tidak dapat dibuat atas nama pegawai lain atau
+                        tanpa login
+     [LULUS ]    49 ms  RULE-25 pegawai lain tidak dapat membaca (get) permintaan material milik
+                        orang lain
+     [GAGAL ]    86 ms  RULE-26 [TEMUAN] pegawai biasa TIDAK boleh me-list seluruh permintaan
+                        material milik orang lain
+                        Temuan: Server MENERIMA permintaan yang seharusnya DITOLAK (aturan keamanan
+                        terlalu longgar).
+     [LULUS ]    63 ms  RULE-27 pegawai lain tidak dapat menandai diterima pada permintaan orang
+                        lain
+     [LULUS ]    82 ms  RULE-28 pemohon tidak dapat menyetujui permintaannya sendiri atau mengubah
+                        item
+     [LULUS ]    58 ms  RULE-29 admin peran lain (documents) tidak dapat menyetujui permintaan
+                        material
+     [LULUS ]    83 ms  RULE-30 hanya peran material yang dapat menghapus permintaan; pemohon tidak
+
+  >> employee_documents (pemberkasan)
+     [LULUS ]    56 ms  RULE-31 pegawai tanpa peran documents tidak dapat membuat dokumen atas nama
+                        pegawai lain
+     [LULUS ]    98 ms  RULE-32 dokumen dengan field tidak dikenal atau tanpa title ditolak
+     [LULUS ]    49 ms  RULE-33 pemilik tidak dapat memindahkan kepemilikan dokumen ke pegawai lain
+     [LULUS ]    67 ms  RULE-34 pegawai lain tidak dapat menghapus atau mengubah dokumen orang lain
+
+  >> calendar_events (kalender)
+     [LULUS ]    74 ms  RULE-35 pegawai tidak dapat membuat acara atas nama orang lain atau tanpa
+                        judul
+     [LULUS ]    83 ms  RULE-36 pegawai tanpa peran calendar tidak dapat mengubah/menghapus acara
+
+  >> Company profile (publik) dan aturan default
+     [LULUS ]    68 ms  RULE-37 konten company profile dapat dibaca publik tanpa login
+     [LULUS ]   100 ms  RULE-38 konten company profile hanya dapat diubah admin/superAdmin
+     [LULUS ]   100 ms  RULE-39 koleksi yang tidak terdaftar ditolak untuk semua pengguna, termasuk
+                        superAdmin
+
+  >> Storage rules
+     [GAGAL ]    16 ms  RULE-S01 [TEMUAN] pengguna tanpa login TIDAK boleh membaca berkas dokumen
+                        pegawai
+                        Temuan: Server MENERIMA permintaan yang seharusnya DITOLAK (aturan keamanan
+                        terlalu longgar).
+     [GAGAL ]    14 ms  RULE-S02 [TEMUAN] pengguna tanpa login TIDAK boleh mengunggah berkas
+                        Temuan: Server MENERIMA permintaan yang seharusnya DITOLAK (aturan keamanan
+                        terlalu longgar).
+     [GAGAL ]    15 ms  RULE-S03 [TEMUAN] pegawai TIDAK boleh menimpa berkas dokumen milik pegawai
+                        lain
+                        Temuan: Server MENERIMA permintaan yang seharusnya DITOLAK (aturan keamanan
+                        terlalu longgar).
+     [GAGAL ]    13 ms  RULE-S04 [TEMUAN] pegawai TIDAK boleh membaca berkas dokumen pegawai lain
+                        Temuan: Server MENERIMA permintaan yang seharusnya DITOLAK (aturan keamanan
+                        terlalu longgar).
+
+  >> onDocumentCreatedNotification (employee_documents)
+     [LULUS ]     0 ms  RULE-F03 event tanpa data: fungsi selesai tanpa error dan tanpa kirim
+     [GAGAL ]     1 ms  RULE-F04 [TEMUAN] dokumen untuk divisi 'Heavy Equipment' (ada di daftar
+                        profil) semestinya sampai ke pengguna divisi itu
+                        Temuan: Error: expect(received).toContain(expected) // indexOf Expected
+                        value: "tok-alat" Received array: ["tok-rina-1", "tok-rina-2"]
+
+  >> onAdminAttendanceOpened (admin_signals)
+     [LULUS ]     0 ms  RULE-F05 tipe sinyal lain diabaikan
+
+----------------------------------------------------------------------------------------------------
+  Total 48 tes: 37 lulus, 11 gagal (temuan).
+====================================================================================================

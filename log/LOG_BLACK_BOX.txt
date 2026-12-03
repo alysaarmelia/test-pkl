@@ -1,0 +1,493 @@
+====================================================================================================
+                    SISTEM INFORMASI MANAJEMEN OPERASIONAL PT CIPTA VERA MANDIRI
+====================================================================================================
+  Dokumen   : LOG PENGUJIAN BLACK BOX OTOMATIS
+  Dijalankan: 03-12-2026 17:34:12 WITA
+  Pelaksana : GitHub Actions (otomatis, tanpa campur tangan manusia)
+  Run       : https://github.com/alysaarmelia/test-pkl/actions/runs/47074415128
+  Commit    : 38bd48c1b9ff
+
+  LINGKUNGAN PENGUJIAN
+    Runner        : Ubuntu 26.04.1 LTS (x86_64)
+    Flutter SDK   : 3.35.7 (channel stable)
+    Dart SDK      : 3.9.2
+    Emulator      : Android API 34 (google_apis, x86_64), profil Pixel 6, RAM 4 GB
+    firebase-tools: 15.38.0
+    Runner        : Ubuntu 26.04.1 LTS (x86_64)
+    Node.js       : v20.20.2
+    firebase-tools: 15.38.0
+    Java (emulator): openjdk version "21.0.13.1" 2026-11-17 LTS
+    Jest          : 29.7.0
+====================================================================================================
+
+  Lapisan uji:
+    [UI]     integration_test Flutter pada emulator Android + Firebase Emulator (proyek demo-cvm)
+    [SERVER] Aturan keamanan Firestore/Storage (Firebase Emulator) dan logika Cloud Functions (Jest)
+  Status kasus = LULUS bila seluruh tes otomatis yang terkait lulus.
+
+----------------------------------------------------------------------------------------------------
+  UC-01  Melakukan Registrasi dan Verifikasi Email  (Aktor: Pegawai)
+----------------------------------------------------------------------------------------------------
+  [LULUS ] BB-01  Registrasi dengan data lengkap
+             Diharapkan : Akun dibuat, email verifikasi dikirim ke alamat email
+             - [UI    ] LULUS     6.57s  Registrasi data lengkap -> akun dibuat & email verifikasi
+                                         dikirim
+
+  [LULUS ] BB-02  Registrasi dengan isian kosong
+             Diharapkan : Registrasi ditolak dan muncul pesan validasi
+             - [UI    ] LULUS     9.64s  Registrasi isian kosong -> ditolak + pesan validasi
+
+----------------------------------------------------------------------------------------------------
+  UC-02  Melakukan Login  (Aktor: Pegawai)
+----------------------------------------------------------------------------------------------------
+  [LULUS ] BB-03  Login aplikasi dengan akun terverifikasi dan profil lengkap
+             Diharapkan : Masuk ke halaman Beranda
+             - [UI    ] LULUS     4.23s  Login akun terverifikasi & profil lengkap -> lanjut ke
+                                         Beranda
+
+  [LULUS ] BB-04  Login dengan email belum terverifikasi
+             Diharapkan : Login ditolak dan email verifikasi dikirim ulang
+             - [UI    ] LULUS     3.62s  Login email belum terverifikasi -> ditolak, email
+                                         verifikasi dikirim ulang
+
+  [LULUS ] BB-05  Login dengan isian kosong
+             Diharapkan : Login tidak diproses dan muncul pesan validasi
+             - [UI    ] LULUS     3.94s  Login isian kosong -> tidak diproses, muncul pesan validasi
+
+  [LULUS ] BB-07  Login Dasbor Admin dengan akun tanpa peran admin
+             Diharapkan : Akses ditolak dengan pesan bukan admin, lalu akun dikeluarkan
+             - [SERVER] LULUS     78 ms  (sisi aturan) akun tanpa roles tidak dapat menulis modul
+                                         admin mana pun
+
+  [LULUS ] BB-08  Lupa kata sandi
+             Diharapkan : Email atur ulang kata sandi dikirim
+             - [UI    ] LULUS     6.06s  Lupa kata sandi -> email atur ulang dikirim
+
+----------------------------------------------------------------------------------------------------
+  UC-03  Melengkapi Profil  (Aktor: Pegawai)
+----------------------------------------------------------------------------------------------------
+  [LULUS ] BB-09  Login pertama dengan profil belum lengkap
+             Diharapkan : Diarahkan ke halaman Lengkapi Profil
+             - [UI    ] LULUS    14.29s  Login pertama, profil belum lengkap -> diarahkan ke
+                                         Lengkapi Profil
+
+  [LULUS ] BB-10  Melengkapi profil
+             Diharapkan : Profil tersimpan, PIN unik 6 karakter diperoleh, masuk ke Beranda
+             - [UI    ] LULUS    12.25s  Melengkapi profil (nama + divisi Finance, tanpa foto) ->
+                                         tersimpan, PIN terbit, ke Beranda
+             - [UI    ] LULUS     7.31s  (validasi) | Simpan profil dengan nama & divisi kosong ->
+                                         pesan validasi, tidak tersimpan
+             - [SERVER] LULUS    845 ms  pemilik melengkapi profil (nama, divisi, foto, PIN) pada
+                                         dokumennya sendiri
+             - [SERVER] LULUS    118 ms  pengguna baru membuat dokumen profil miliknya (signup)
+
+----------------------------------------------------------------------------------------------------
+  UC-04  Melakukan Presensi  (Aktor: Pegawai)
+----------------------------------------------------------------------------------------------------
+  [LULUS ] BB-11  Membuka Absen sebelum jadwal dibuka
+             Diharapkan : Muncul pesan Absen belum dibuka admin
+             - [SERVER] LULUS     86 ms  pegawai dapat membaca jadwal absen hari ini
+
+  [LULUS ] BB-14  Check-in tepat waktu
+             Diharapkan : Check-in tersimpan dengan status checkin dan muncul pesan berhasil
+             - [SERVER] LULUS     82 ms  pegawai menyimpan check-in tepat waktu pada subkoleksi
+                                         miliknya
+             - [SERVER] LULUS     72 ms  pegawai menulis salinan feed presensinya (attendance_feed)
+
+  [LULUS ] BB-16  Check-in terlambat dengan alasan
+             Diharapkan : Check-in tersimpan dengan status checkin terlambat
+             - [SERVER] LULUS     76 ms  check-in terlambat dengan alasan (note) tersimpan
+
+----------------------------------------------------------------------------------------------------
+  UC-05  Melihat Riwayat Kehadiran  (Aktor: Pegawai)
+----------------------------------------------------------------------------------------------------
+  [LULUS ] BB-19  Melihat riwayat setelah check-in
+             Diharapkan : Riwayat kehadiran, cuti, dan izin tampil beserta statusnya
+             - [UI    ] LULUS     4.80s  Riwayat setelah check-in -> kehadiran, cuti, dan izin
+                                         tampil beserta statusnya
+             - [SERVER] LULUS     67 ms  pemilik membaca riwayat presensinya sendiri
+             - [SERVER] LULUS    104 ms  pemilik dan admin peran requests dapat membaca pengajuan;
+                                         pegawai lain tidak
+
+  [LULUS ] BB-20  Melihat riwayat tanpa data
+             Diharapkan : Tampil keadaan kosong
+             - [UI    ] LULUS     3.21s  Riwayat akun baru tanpa data -> tampil keadaan kosong
+
+----------------------------------------------------------------------------------------------------
+  UC-06  Mengajukan Cuti  (Aktor: Pegawai)
+----------------------------------------------------------------------------------------------------
+  [LULUS ] BB-21  Pengajuan cuti lengkap dengan lampiran
+             Diharapkan : Pengajuan tersimpan berstatus Menunggu
+             - [UI    ] LULUS    20.47s  Cuti lengkap + lampiran PDF -> tersimpan berstatus Menunggu
+                                         (juga tampil di Riwayat)
+             - [SERVER] LULUS     51 ms  pegawai mengajukan cuti lengkap dengan lampiran (status
+                                         pending)
+
+  [GAGAL ] BB-22  Pengajuan cuti tanpa alasan
+             Diharapkan : Muncul pesan Lengkapi data cuti terlebih dahulu
+             - [UI    ] LULUS     5.04s  Cuti tanpa alasan -> pesan "Lengkapi data cuti terlebih
+                                         dahulu", tidak tersimpan
+             - [SERVER] GAGAL     58 ms  [TEMUAN] pengajuan cuti dengan alasan kosong ditolak server
+                                         (validasi bukan hanya di klien)
+                          Temuan: Server MENERIMA permintaan yang seharusnya DITOLAK (aturan
+                          keamanan terlalu longgar).
+             - [SERVER] LULUS     51 ms  pengajuan cuti tanpa field alasan sama sekali ditolak
+
+----------------------------------------------------------------------------------------------------
+  UC-07  Mengajukan Izin  (Aktor: Pegawai)
+----------------------------------------------------------------------------------------------------
+  [LULUS ] BB-23  Pengajuan izin lengkap
+             Diharapkan : Pengajuan tersimpan berstatus Menunggu
+             - [UI    ] LULUS    17.43s  Izin lengkap (tanggal, jam mulai & selesai, alasan) ->
+                                         tersimpan berstatus Menunggu
+             - [SERVER] LULUS     56 ms  pegawai mengajukan izin lengkap (status pending)
+
+  [GAGAL ] BB-24  Pengajuan izin tanpa alasan
+             Diharapkan : Muncul pesan Lengkapi data izin terlebih dahulu
+             - [UI    ] LULUS     5.27s  Izin tanpa alasan -> pesan "Lengkapi data izin terlebih
+                                         dahulu", tidak tersimpan
+             - [SERVER] GAGAL     48 ms  [TEMUAN] pengajuan izin dengan alasan kosong ditolak server
+                          Temuan: Server MENERIMA permintaan yang seharusnya DITOLAK (aturan
+                          keamanan terlalu longgar).
+
+----------------------------------------------------------------------------------------------------
+  UC-08  Melihat Kalender dan Menambah Acara  (Aktor: Pegawai)
+----------------------------------------------------------------------------------------------------
+  [LULUS ] BB-25  Melihat kalender
+             Diharapkan : Acara sesuai divisi dan hari libur nasional tampil
+             - [SERVER] LULUS    118 ms  / pengguna login dapat membaca profil pegawai lain
+                                         (pencarian kontak)
+             - [SERVER] LULUS     68 ms  pegawai login dapat membaca acara kalender; anonim tidak
+
+  [LULUS ] BB-26  Menambah acara
+             Diharapkan : Acara tampil pada kalender
+             - [SERVER] LULUS     58 ms  pegawai menambah acara pribadi (createdBy = dirinya)
+
+----------------------------------------------------------------------------------------------------
+  UC-09  Berkirim Pesan (Chat)  (Aktor: Pegawai)
+----------------------------------------------------------------------------------------------------
+  [LULUS ] BB-27  Menambah kontak melalui PIN
+             Diharapkan : Kontak bertambah pada daftar
+             - [SERVER] LULUS    118 ms  / pengguna login dapat membaca profil pegawai lain
+                                         (pencarian kontak)
+             - [SERVER] LULUS     98 ms  pemilik mengelola daftar kontaknya; pegawai lain tidak
+                                         dapat membaca/menulisnya
+
+  [LULUS ] BB-28  Mengirim pesan 1-1
+             Diharapkan : Pesan terkirim dan tampil pada kedua perangkat
+             - [SERVER] LULUS    145 ms  anggota chat mengirim pesan; anggota lain dapat membacanya
+             - [SERVER] LULUS      2 ms  pesan 1-1: terkirim ke token lawan bicara saja, judul =
+                                         nama pengirim, isi = teks
+             - [SERVER] LULUS      0 ms  pesan foto/file tanpa teks memakai isi bawaan
+             - [SERVER] LULUS      1 ms  pesan silent, tanpa senderId, chat tidak ada, atau tanpa
+                                         token: tidak mengirim
+
+  [LULUS ] BB-29  Membuat grup
+             Diharapkan : Grup dibuat dan anggota dapat berkirim pesan
+             - [SERVER] LULUS     88 ms  pegawai membuat chat grup (dirinya termasuk anggota)
+             - [SERVER] LULUS      1 ms  pesan grup (>2 anggota): judul = nama grup, token semua
+                                         anggota selain pengirim
+
+----------------------------------------------------------------------------------------------------
+  UC-10  Mengelola Profil dan Pengaturan  (Aktor: Pegawai)
+----------------------------------------------------------------------------------------------------
+  [LULUS ] BB-30  Mengganti foto profil
+             Diharapkan : Foto profil berubah
+             - [SERVER] LULUS     90 ms  pemilik mengganti foto profil
+             - [SERVER] LULUS     27 ms  pegawai login mengunggah/mengganti foto profil
+
+----------------------------------------------------------------------------------------------------
+  UC-11  Menerima Notifikasi  (Aktor: Pegawai)
+----------------------------------------------------------------------------------------------------
+  [LULUS ] BB-33  Notifikasi absensi dibuka admin
+             Diharapkan : Pegawai menerima notifikasi Admin membuka absensi
+             - [SERVER] LULUS      1 ms  / sinyal attendance_open: notifikasi 'Admin membuka
+                                         absensi' ke semua token
+
+  [LULUS ] BB-35  Notifikasi absensi terjadwal
+             Diharapkan : Pegawai menerima notifikasi bahwa absensi telah dibuka
+             - [SERVER] LULUS      0 ms  broadcastAttendanceOpeningSoon berjalan pada '0 8 * * *'
+                                         zona Asia/Makassar (WITA) []
+             - [SERVER] LULUS      0 ms  broadcastAttendanceOpen berjalan pada '30 8 * * *' zona
+                                         Asia/Makassar (WITA) []
+             - [SERVER] LULUS      1 ms  broadcastAttendanceClosingSoon berjalan pada '20 9 * * *'
+                                         zona Asia/Makassar (WITA) []
+             - [SERVER] LULUS      2 ms  hari kerja 08:00:00 WITA: kirim ke semua token unik
+                                         (string/array/map), judul "Absensi dibuka 30 menit lagi"
+             - [SERVER] LULUS      1 ms  Minggu: tidak mengirim
+             - [SERVER] LULUS      0 ms  Hari libur (holidays): tidak mengirim
+             - [SERVER] LULUS      0 ms  Tanpa token terdaftar: tidak memanggil FCM
+             - [SERVER] LULUS      3 ms  Token ganda antar pengguna hanya dikirim sekali; >450 token
+                                         dipecah per batch 450
+             - [SERVER] LULUS      0 ms  hari kerja 08:30:00 WITA: kirim ke semua token unik
+                                         (string/array/map), judul "Absensi sudah dibuka"
+             - [SERVER] LULUS      1 ms  Minggu: tidak mengirim
+             - [SERVER] LULUS      0 ms  Hari libur (holidays): tidak mengirim
+             - [SERVER] LULUS      0 ms  Tanpa token terdaftar: tidak memanggil FCM
+             - [SERVER] LULUS      5 ms  Token ganda antar pengguna hanya dikirim sekali; >450 token
+                                         dipecah per batch 450
+             - [SERVER] LULUS      0 ms  hari kerja 09:20:00 WITA: kirim ke semua token unik
+                                         (string/array/map), judul "Absensi ditutup 10 menit lagi"
+             - [SERVER] LULUS      1 ms  Minggu: tidak mengirim
+             - [SERVER] LULUS      0 ms  Hari libur (holidays): tidak mengirim
+             - [SERVER] LULUS      0 ms  Tanpa token terdaftar: tidak memanggil FCM
+             - [SERVER] LULUS      3 ms  Token ganda antar pengguna hanya dikirim sekali; >450 token
+                                         dipecah per batch 450
+             - [SERVER] LULUS      1 ms  Sabtu 08.30 WITA tetap mengirim (Senin-Sabtu)
+
+----------------------------------------------------------------------------------------------------
+  UC-12  Mengajukan Permintaan Material  (Aktor: Pegawai Lapangan)
+----------------------------------------------------------------------------------------------------
+  [LULUS ] BB-36  Permintaan lengkap
+             Diharapkan : Permintaan tersimpan berstatus Pending; dokumen Order Bahan DOCX dan PDF
+             dibuat
+             - [UI    ] LULUS    22.68s  Permintaan lengkap (PT/CV, proyek, tanggal, 2 item) ->
+                                         tersimpan Pending + DOCX & PDF dibuat
+             - [SERVER] LULUS     62 ms  Pegawai Lapangan membuat permintaan material (status
+                                         pending)
+
+  [LULUS ] BB-37  Permintaan tanpa item
+             Diharapkan : Muncul pesan Tambah minimal satu item material
+             - [UI    ] LULUS    11.69s  Permintaan tanpa item -> "Tambah minimal satu item
+                                         material."
+
+  [LULUS ] BB-38  Item tanpa jumlah
+             Diharapkan : Muncul pesan Lengkapi nama dan jumlah untuk setiap material
+             - [UI    ] LULUS    12.32s  Item tanpa jumlah -> "Lengkapi nama dan jumlah untuk setiap
+                                         material."
+
+  [GAGAL ] BB-39  Membuka menu Material dari divisi kantor
+             Diharapkan : Menu tidak dapat dibuka dan muncul pesan pembatasan akses
+             - [UI    ] LULUS     8.53s  Menu Material dari divisi Finance -> ditolak, muncul pesan
+                                         pembatasan akses
+             - [UI    ] LULUS     8.47s  (pembanding) | Menu Material dari divisi Purchasing and
+                                         Logistik -> halaman terbuka
+             - [SERVER] GAGAL     52 ms  [TEMUAN] pegawai divisi kantor (Finance) TIDAK boleh
+                                         membuat permintaan material (pembatasan di server)
+                          Temuan: Server MENERIMA permintaan yang seharusnya DITOLAK (aturan
+                          keamanan terlalu longgar).
+
+----------------------------------------------------------------------------------------------------
+  UC-13  Melacak Permintaan dan Mengunduh PDF  (Aktor: Pegawai Lapangan)
+----------------------------------------------------------------------------------------------------
+  [LULUS ] BB-40  Melihat status permintaan
+             Diharapkan : Daftar permintaan tampil dengan status dan item
+             - [UI    ] LULUS     3.57s  Tracking -> daftar permintaan tampil dengan status dan item
+             - [SERVER] LULUS     50 ms  pemohon membaca permintaan miliknya
+
+  [LULUS ] BB-41  Mengunduh PDF Order Bahan
+             Diharapkan : PDF Order Bahan terbuka dan terunduh
+             - [SERVER] LULUS     17 ms  pegawai login dapat membuka/mengunduh berkas miliknya
+                                         (PDF/dokumen)
+
+----------------------------------------------------------------------------------------------------
+  UC-14  Mengonfirmasi Barang Diterima  (Aktor: Pegawai Lapangan)
+----------------------------------------------------------------------------------------------------
+  [LULUS ] BB-42  Konfirmasi permintaan berstatus Disetujui
+             Diharapkan : Status berubah menjadi Diterima dengan nama dan waktu penerima
+             - [UI    ] LULUS     6.11s  Permintaan Disetujui -> "Barang diterima" mengubah status
+                                         jadi Diterima (nama + waktu)
+             - [SERVER] LULUS     70 ms  pemohon menandai barang diterima dari status approved
+                                         (delivered + penerima + waktu)
+
+  [LULUS ] BB-43  Permintaan masih Pending
+             Diharapkan : Tombol Barang diterima tidak tersedia
+             - [UI    ] LULUS     4.16s  Permintaan masih Pending -> tombol "Barang diterima" tidak
+                                         tersedia
+             - [SERVER] LULUS     62 ms  pemohon tidak dapat menandai diterima saat status masih
+                                         pending
+
+----------------------------------------------------------------------------------------------------
+  UC-15  Mengelola Dokumen dan Pengingat  (Aktor: Pegawai Kantor)
+----------------------------------------------------------------------------------------------------
+  [LULUS ] BB-44  Mengunggah dokumen dengan kedaluwarsa
+             Diharapkan : Dokumen tampil di daftar dan pengingat lokal terjadwal
+             - [UI    ] LULUS    24.48s  Unggah dokumen + kedaluwarsa + pengingat 1 bulan -> tampil
+                                         di daftar (pengingat lokal: manual)
+             - [UI    ] LULUS     9.88s  (validasi) | Form unggah: nama kosong ditolak; tanpa berkas
+                                         ditolak
+             - [SERVER] LULUS     55 ms  pegawai mengunggah dokumen miliknya sendiri (dengan
+                                         kedaluwarsa dan pengingat)
+             - [SERVER] LULUS     48 ms  pemilik memperbarui catatan dokumennya
+             - [SERVER] LULUS    235 ms  pegawai login mengunggah berkas dokumen miliknya
+             - [SERVER] LULUS      5 ms  pemilik mengunggah sendiri (createdBy == uid): tidak ada
+                                         notifikasi
+
+  [LULUS ] BB-45  Mencari dan memfilter dokumen
+             Diharapkan : Hanya dokumen yang sesuai tampil
+             - [SERVER] LULUS    113 ms  pemilik dan admin peran documents dapat membaca dokumen;
+                                         pegawai lain dan anonim tidak
+
+  [LULUS ] BB-46  Menghapus dokumen
+             Diharapkan : Dokumen dan berkasnya terhapus, pengingat dibatalkan
+             - [UI    ] LULUS     7.33s  Hapus dokumen milik sendiri -> dokumen & berkas terhapus
+                                         (pembatalan pengingat: manual)
+             - [SERVER] LULUS     49 ms  pemilik menghapus dokumen miliknya
+
+----------------------------------------------------------------------------------------------------
+  UC-17  Mengatur Jadwal Absensi  (Aktor: Admin Divisi Administrasi)
+----------------------------------------------------------------------------------------------------
+  [GAGAL ] BB-50  Membuka absensi secara manual
+             Diharapkan : Jadwal tersimpan dan pegawai menerima notifikasi absensi dibuka
+             - [SERVER] LULUS     62 ms  Super Admin membuat/mengatur jadwal absen manual
+             - [SERVER] GAGAL     64 ms  [TEMUAN] admin peran 'attendance' (Admin Divisi
+                                         Administrasi) dapat membuka absensi (jadwal tersimpan)
+                          Temuan: Server MENOLAK permintaan yang seharusnya DITERIMA
+                          (PERMISSION_DENIED).
+             - [SERVER] GAGAL     62 ms  [TEMUAN] admin peran 'attendance' dapat menulis sinyal
+                                         admin_signals (pemicu notifikasi)
+                          Temuan: Server MENOLAK permintaan yang seharusnya DITERIMA
+                          (PERMISSION_DENIED).
+             - [SERVER] LULUS     60 ms  Super Admin menulis sinyal attendance_open
+             - [SERVER] LULUS      1 ms  / sinyal attendance_open: notifikasi 'Admin membuka
+                                         absensi' ke semua token
+
+  [GAGAL ] BB-51  Menutup absensi
+             Diharapkan : Jadwal dihapus dan pegawai menerima notifikasi absensi ditutup
+             - [SERVER] LULUS     47 ms  Super Admin menutup absensi (hapus jadwal)
+             - [SERVER] GAGAL     55 ms  [TEMUAN] admin peran 'attendance' dapat menghapus jadwal
+                                         absen (tutup absensi)
+                          Temuan: Server MENOLAK permintaan yang seharusnya DITERIMA
+                          (PERMISSION_DENIED).
+             - [SERVER] LULUS      0 ms  sinyal attendance_close: notifikasi 'Admin menutup absensi'
+
+  [GAGAL ] BB-52  Jadwal otomatis harian
+             Diharapkan : Jadwal 08.30-09.30 WITA dengan toleransi 30 menit terbentuk
+             - [SERVER] LULUS      3 ms  scheduleDailyAttendanceWindow berjalan pada '0 6 * * *'
+                                         zona Asia/Makassar (WITA) []
+             - [SERVER] LULUS     15 ms  Senin: membuat attendance_windows/{yyyy-MM-dd} 08:30-09:30
+                                         WITA, toleransi 30 menit
+             - [SERVER] LULUS      1 ms  Sabtu: tetap membuat jadwal (hanya Minggu yang dilewati)
+             - [SERVER] LULUS      0 ms  Minggu: tidak membuat jadwal
+             - [SERVER] LULUS      0 ms  Tanggal ada di koleksi holidays: jadwal dilewati
+             - [SERVER] LULUS      1 ms  Zona waktu: pukul 06.00 WITA = 22.00 UTC hari sebelumnya
+                                         tetap memakai tanggal WITA
+             - [SERVER] LULUS      1 ms  RULE-F01 holidays/{tanggal} berisi isHoliday:false (tanpa
+                                         name) tidak dianggap libur
+             - [SERVER] GAGAL      1 ms  RULE-F02 [TEMUAN] isHoliday:false DENGAN name semestinya
+                                         bukan libur (kode: (isHoliday !== false || name))
+                          Temuan: Error: expect(received).toHaveLength(expected) Expected length: 1
+                          Received length: 0 Received array: []
+
+----------------------------------------------------------------------------------------------------
+  UC-18  Memantau dan Mengoreksi Kehadiran  (Aktor: Admin Divisi Administrasi)
+----------------------------------------------------------------------------------------------------
+  [LULUS ] BB-53  Melihat detail kehadiran
+             Diharapkan : Foto wajah, foto lokasi, dan peta lokasi tampil
+             - [SERVER] LULUS     61 ms  admin peran attendance membaca detail rekaman presensi
+                                         pegawai
+
+  [LULUS ] BB-54  Mengubah status secara manual
+             Diharapkan : Status berubah dan tercatat sebagai koreksi admin
+             - [SERVER] LULUS     53 ms  admin peran attendance mengoreksi status presensi menjadi
+                                         Izin (manual)
+
+----------------------------------------------------------------------------------------------------
+  UC-20  Memproses Cuti dan Izin  (Aktor: Admin Divisi Administrasi)
+----------------------------------------------------------------------------------------------------
+  [LULUS ] BB-56  Menyetujui pengajuan
+             Diharapkan : Status menjadi Disetujui dan nama pemutus tercatat
+             - [SERVER] LULUS     48 ms  admin peran requests menyetujui pengajuan (nama pemutus
+                                         tercatat)
+
+  [LULUS ] BB-57  Menolak pengajuan
+             Diharapkan : Status menjadi Ditolak
+             - [SERVER] LULUS     53 ms  admin peran requests menolak pengajuan
+
+----------------------------------------------------------------------------------------------------
+  UC-21  Mengelola Acara Kalender  (Aktor: Admin Divisi Administrasi)
+----------------------------------------------------------------------------------------------------
+  [LULUS ] BB-58  Menambah acara untuk divisi
+             Diharapkan : Acara tampil pada kalender pegawai divisi sasaran
+             - [SERVER] LULUS     47 ms  admin peran calendar membuat acara untuk divisi sasaran
+
+  [LULUS ] BB-59  Mengubah dan menghapus acara
+             Diharapkan : Perubahan tersimpan dan acara terhapus
+             - [SERVER] LULUS     66 ms  admin peran calendar mengubah judul lalu menghapus acara
+
+----------------------------------------------------------------------------------------------------
+  UC-22  Mengelola Dokumen Pegawai  (Aktor: Admin Divisi Keuangan)
+----------------------------------------------------------------------------------------------------
+  [LULUS ] BB-60  Mengunggah dokumen untuk pegawai
+             Diharapkan : Dokumen tampil pada aplikasi pegawai dan pemilik menerima notifikasi
+             - [SERVER] LULUS     54 ms  admin peran documents mengunggah dokumen untuk pegawai
+             - [SERVER] LULUS      6 ms  admin mengunggah untuk pegawai (createdBy != uid):
+                                         notifikasi ke token pemilik
+             - [SERVER] LULUS      1 ms  createdBy 'admin-dashboard' (cadangan UI admin) tetap
+                                         dianggap dari admin
+             - [SERVER] LULUS      1 ms  divisions tertentu: token pemilik + semua pengguna divisi
+                                         sasaran, tidak termasuk divisi lain
+             - [SERVER] LULUS      0 ms  divisions 'all': hanya pemilik dokumen (tidak broadcast ke
+                                         semua pegawai)
+             - [SERVER] LULUS      0 ms  pemilik tanpa token dan tanpa divisi sasaran: tidak ada
+                                         pengiriman
+             - [SERVER] LULUS      1 ms  token pemilik dicari lewat email bila dokumen pengguna
+                                         tidak memilikinya
+
+  [LULUS ] BB-62  Menyalin tautan dan menghapus dokumen
+             Diharapkan : Tautan tersalin; dokumen dan berkas terhapus
+             - [SERVER] LULUS     47 ms  admin peran documents menghapus dokumen pegawai
+
+----------------------------------------------------------------------------------------------------
+  UC-23  Memproses Permintaan Material  (Aktor: Admin Divisi Logistik)
+----------------------------------------------------------------------------------------------------
+  [LULUS ] BB-63  Menyetujui sebagian item
+             Diharapkan : Item berstatus disetujui, permintaan tetap Pending, PDF memuat nama
+             penyetuju
+             - [SERVER] LULUS     57 ms  admin peran material menyetujui sebagian item (status tetap
+                                         pending)
+
+  [LULUS ] BB-64  Menyetujui seluruh item
+             Diharapkan : Status menjadi Disetujui dan dokumen Order Bahan dibuat ulang
+             - [SERVER] LULUS     49 ms  admin peran material menyetujui seluruh item (status
+                                         approved, penyetuju tercatat)
+
+----------------------------------------------------------------------------------------------------
+  UC-24  Mengelola Data Pengguna  (Aktor: Super Admin)
+----------------------------------------------------------------------------------------------------
+  [LULUS ] BB-66  Mengubah data pengguna
+             Diharapkan : Perubahan tersimpan
+             - [SERVER] LULUS     72 ms  Super Admin mengubah nama dan divisi pengguna lain
+
+----------------------------------------------------------------------------------------------------
+  UC-25  Mengatur Peran Admin  (Aktor: Super Admin)
+----------------------------------------------------------------------------------------------------
+  [LULUS ] BB-68  Memberi peran modul
+             Diharapkan : Akun dapat membuka modul Kehadiran di Dasbor Admin
+             - [SERVER] LULUS     70 ms  Super Admin memberi peran modul (attendance) kepada pegawai
+
+  [LULUS ] BB-69  Mengubah peran tanpa hak Super Admin
+             Diharapkan : Kontrol pengubahan peran tidak tersedia
+             - [SERVER] LULUS     67 ms  (sisi aturan) admin peran 'users' non-Super Admin tidak
+                                         dapat mengubah peran orang lain
+
+----------------------------------------------------------------------------------------------------
+  Tambahan  Kasus tambahan di luar tabel
+----------------------------------------------------------------------------------------------------
+  [LULUS ] BB-TAMBAHAN-01  Login kata sandi salah -> pesan galat, tetap di halaman login
+             - [UI    ] LULUS     3.49s  Login kata sandi salah -> pesan galat, tetap di halaman
+                                         login
+
+----------------------------------------------------------------------------------------------------
+                                        RINGKASAN BLACK BOX
+----------------------------------------------------------------------------------------------------
+  +--------------------------------+---------+
+  | Keterangan                     |  Jumlah |
+  +--------------------------------+---------+
+  | Kasus uji pada tabel Black Box |      69 |
+  | Kasus diuji otomatis           |      53 |
+  |   - Lulus                      |      47 |
+  |   - Gagal (temuan)             |       6 |
+  | Kasus tambahan di luar tabel   |       1 |
+  | Tes otomatis UI / server       | 27 / 94 |
+  | Kasus perlu pengujian manual   |      16 |
+  +--------------------------------+---------+
+
+  Kasus yang perlu diuji manual oleh penguji (tidak dapat diotomatisasi):
+    BB-06, BB-12, BB-13, BB-15, BB-17, BB-18, BB-31, BB-32, BB-34, BB-47, BB-48, BB-49, BB-55,
+    BB-61, BB-65, BB-67
+
+  Kasus dengan temuan: BB-22, BB-24, BB-39, BB-50, BB-51, BB-52
+
+  Catatan: 48 tes server tambahan (aturan keamanan tanpa ID kasus) tercatat pada LOG_SERVER_TAMBAHAN.txt.
+====================================================================================================

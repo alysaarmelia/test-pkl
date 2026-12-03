@@ -1,0 +1,176 @@
+====================================================================================================
+                    SISTEM INFORMASI MANAJEMEN OPERASIONAL PT CIPTA VERA MANDIRI
+====================================================================================================
+  Dokumen   : LOG PENGUJIAN WHITE BOX (flutter test)
+  Dijalankan: 03-12-2026 17:34:12 WITA
+  Pelaksana : GitHub Actions (otomatis, tanpa campur tangan manusia)
+  Run       : https://github.com/alysaarmelia/test-pkl/actions/runs/47074415128
+  Commit    : 38bd48c1b9ff
+
+  LINGKUNGAN PENGUJIAN
+    Runner        : Ubuntu 26.04.1 LTS (x86_64)
+    Flutter SDK   : 3.35.7 (channel stable)
+    Dart SDK      : 3.9.2
+====================================================================================================
+
+  Perintah  : flutter test --machine
+  Cakupan   : 64 fungsi uji pada 28 berkas di folder test/
+
+  >> test/attendance_history_page_test.dart   [Presensi | Widget]
+     [LULUS ] WB-01    591 ms  menampilkan empty state ketika tidak ada riwayat absen/cuti/izin
+
+  >> test/attendance_history_test.dart   [Presensi | Unit]
+     [LULUS ] WB-02     36 ms  AttendanceRecord toJson/fromJson roundtrip
+     [LULUS ] WB-03      7 ms  AttendanceHistory save/load/merge per hari
+
+  >> test/attendance_window_repository_test.dart   [Presensi | Unit]
+     [LULUS ] WB-04     96 ms  setWindow + fetchWindow menyimpan jadwal absensi
+     [LULUS ] WB-05      8 ms  watchWindow memetakan snapshot menjadi AttendanceWindow
+     [LULUS ] WB-06      6 ms  updateTimes memperbarui jam buka/tutup dan grace period
+     [LULUS ] WB-07      2 ms  model AttendanceWindow isWithinWindow/isLate bekerja sesuai jadwal
+
+  >> test/auth_flow_repository_test.dart   [Autentikasi, Profil, dan Pengaturan | Unit]
+     [LULUS ] WB-08     81 ms  shouldAutoLogin true jika user ada dan session aktif
+     [LULUS ] WB-09      3 ms  shouldAutoLogin false jika session expired dan user di-signout
+     [LULUS ] WB-10      3 ms  resolveFriendlyName prioritas displayName
+     [LULUS ] WB-11     11 ms  resolveFriendlyName fallback ke users.name di firestore
+
+  >> test/auth_view_test.dart   [Autentikasi, Profil, dan Pengaturan | Widget]
+     [LULUS ] WB-12    783 ms  AuthView berpindah Login -> Signup -> Login
+     [LULUS ] WB-13     80 ms  LoginView menolak email/password kosong
+     [LULUS ] WB-14     56 ms  SignupView menolak input kosong
+
+  >> test/calendar_event_repository_test.dart   [Kalender dan Beranda | Unit]
+     [LULUS ] WB-15     90 ms  fetchEvents memfilter by range dan sort ascending
+     [LULUS ] WB-16      3 ms  fetchEventById mengembalikan null jika tidak ada
+
+  >> test/chat_list_page_test.dart   [Chat | Widget]
+     [LULUS ] WB-17    620 ms  menampilkan pesan login jika user null
+     [GAGAL ] WB-18     2.46s  menampilkan empty state ketika tidak ada chat
+                        Penyebab: assertion: pumpAndSettle timed out
+     [GAGAL ] WB-19     1.98s  menampilkan item chat dari firestore
+                        Penyebab: assertion: pumpAndSettle timed out
+
+  >> test/chat_page_test.dart   [Chat | Widget]
+     [LULUS ] WB-20    854 ms  mode lokal tetap bisa kirim pesan setelah migrasi
+
+  >> test/complete_profile_view_model_test.dart   [Autentikasi, Profil, dan Pengaturan | Unit]
+     [LULUS ] WB-21     11 ms  loadOrGeneratePin mengembalikan hasil dari repository
+     [LULUS ] WB-22      2 ms  saveProfile warning saat tidak ada sesi user
+     [LULUS ] WB-23      2 ms  saveProfile success dan menyimpan payload ter-normalisasi
+     [LULUS ] WB-24      2 ms  saveProfile error saat repository gagal
+
+  >> test/contact_list_page_test.dart   [Chat | Widget]
+     [GAGAL ] WB-25    905 ms  menampilkan empty state ketika tidak ada kontak
+                        Penyebab: TestFailure: Expected: exactly one matching candidate Actual:
+                        _TextWidgetFinder:<Found 0 widgets with text "Belum ada kontak. Tambahkan
+                        lewat tombol di AppBar.": []> Which: means none were found but one was
+                        expected
+     [GAGAL ] WB-26     2.86s  pindai PIN menambah kontak ke daftar
+                        Penyebab: assertion: pumpAndSettle timed out
+
+  >> test/document_record_test.dart   [Pemberkasan Dokumen dan Pengingat | Unit]
+     [LULUS ] WB-27     78 ms  DocumentRecord.fromSnapshot memetakan field umum
+
+  >> test/document_reminder_manager_test.dart   [Pemberkasan Dokumen dan Pengingat | Unit]
+     [LULUS ] WB-28     16 ms  previewUpcoming hanya mengembalikan jadwal dalam window
+
+  >> test/document_repository_test.dart   [Pemberkasan Dokumen dan Pengingat | Unit]
+     [LULUS ] WB-29     73 ms  addDocument menyimpan field wajib
+     [LULUS ] WB-30     17 ms  watchDocuments mengurutkan createdAt desc
+
+  >> test/group_profile_page_test.dart   [Chat | Widget]
+     [LULUS ] WB-31    803 ms  menampilkan info grup dan aksi admin
+     [LULUS ] WB-32     71 ms  non-admin tidak melihat kontrol manajemen anggota
+
+  >> test/home_controller_test.dart   [Kalender dan Beranda | Unit]
+     [LULUS ] WB-33     19 ms  createEvent memakai uid user jika createdBy tidak diisi
+     [LULUS ] WB-34      2 ms  createEvent mempertahankan createdBy bila dikirim manual
+     [LULUS ] WB-35      1 ms  deleteEvent local hanya hapus dari list lokal
+     [LULUS ] WB-36      4 ms  deleteEvent remote mendelegasikan ke repository
+
+  >> test/leave_request_repository_test.dart   [Cuti dan Izin | Unit]
+     [LULUS ] WB-37     64 ms  submitLeave menyimpan kind cuti dan metadata span hari
+     [LULUS ] WB-38     12 ms  watchUserRequests mengurutkan createdAt desc
+     [LULUS ] WB-39      4 ms  updateStatus memperbarui status dan decision metadata
+
+  >> test/login_controller_test.dart   [Autentikasi, Profil, dan Pengaturan | Unit]
+     [LULUS ] WB-40     22 ms  login tidak memanggil repository saat input kosong
+     [LULUS ] WB-41      4 ms  login sukses ke /home jika profil lengkap
+     [LULUS ] WB-42      2 ms  login sukses ke /complete-profile jika profil belum lengkap
+     [LULUS ] WB-43      2 ms  login auth error tidak melakukan navigasi
+     [LULUS ] WB-44     34 ms  isLoading true selama proses login berlangsung
+
+  >> test/material_request_repository_test.dart   [Permintaan Material | Unit]
+     [LULUS ] WB-45     68 ms  watchRequestsByRequester mengurutkan terbaru dahulu
+     [LULUS ] WB-46      4 ms  markDelivered memperbarui status dan receiver info
+
+  >> test/material_request_tracking_page_test.dart   [Permintaan Material | Widget]
+     [LULUS ] WB-47    434 ms  menampilkan pesan login saat user null
+     [LULUS ] WB-48     45 ms  menampilkan empty state saat tidak ada permintaan
+
+  >> test/media_docs_page_test.dart   [Chat | Widget]
+     [LULUS ] WB-49    716 ms  menampilkan dokumen pada tab Dokumen
+
+  >> test/news_service_test.dart   [Kalender dan Beranda | Unit]
+     [LULUS ] WB-50     37 ms  getOriginalImageUrl menghapus query ukuran dan mengubah path
+                               thumbnail
+
+  >> test/pemberkasan_page_test.dart   [Pemberkasan Dokumen dan Pengingat | Widget]
+     [GAGAL ] WB-51    463 ms  menampilkan notice login ketika user belum masuk
+                        Penyebab: FirebaseException: [firebase_storage/no-bucket] No default storage
+                        bucket could be found. Ensure you have correctly followed the Getting
+                        Started guide.
+     [GAGAL ] WB-52     73 ms  menampilkan empty state ketika tidak ada dokumen
+                        Penyebab: FirebaseException: [firebase_storage/no-bucket] No default storage
+                        bucket could be found. Ensure you have correctly followed the Getting
+                        Started guide.
+     [GAGAL ] WB-53     22 ms  menampilkan daftar dokumen dari firestore
+                        Penyebab: FirebaseException: [firebase_storage/no-bucket] No default storage
+                        bucket could be found. Ensure you have correctly followed the Getting
+                        Started guide.
+
+  >> test/profile_page_test.dart   [Autentikasi, Profil, dan Pengaturan | Widget]
+     [LULUS ] WB-54    436 ms  menampilkan pesan ketika tidak ada user
+     [LULUS ] WB-55    112 ms  menampilkan data profil dari firestore
+     [LULUS ] WB-56     33 ms  menampilkan fallback ketika data profil kosong
+
+  >> test/settings_page_test.dart   [Autentikasi, Profil, dan Pengaturan | Widget]
+     [LULUS ] WB-57    457 ms  menampilkan profil guest ketika belum login
+     [LULUS ] WB-58    134 ms  menampilkan nama dan role dari firestore
+     [LULUS ] WB-59    197 ms  logout menampilkan dialog lalu memanggil signOut
+
+  >> test/starred_messages_page_test.dart   [Chat | Widget]
+     [LULUS ] WB-60    625 ms  menampilkan pesan berbintang dan bisa unstar
+
+  >> test/upcoming_events_section_test.dart   [Kalender dan Beranda | Widget]
+     [LULUS ] WB-61    396 ms  menampilkan empty state ketika tidak ada acara
+     [LULUS ] WB-62     45 ms  menampilkan daftar acara mendatang
+
+  >> test/user_profile_page_test.dart   [Autentikasi, Profil, dan Pengaturan | Widget]
+     [LULUS ] WB-63    603 ms  menampilkan nama dan PIN pengguna
+
+  >> test/widget_test.dart   [Konfigurasi pengujian | Widget]
+     [LULUS ] WB-64    146 ms  firebase setup helper initializes default app
+
+----------------------------------------------------------------------------------------------------
+                                        RINGKASAN WHITE BOX
+----------------------------------------------------------------------------------------------------
+  +-------------------------------------+--------+-------+-------+
+  | Kelompok Fitur                      | Jumlah | Lulus | Gagal |
+  +-------------------------------------+--------+-------+-------+
+  | Presensi                            |      7 |     7 |     0 |
+  | Autentikasi, Profil, dan Pengaturan |     23 |    23 |     0 |
+  | Kalender dan Beranda                |      9 |     9 |     0 |
+  | Chat                                |     10 |     6 |     4 |
+  | Pemberkasan Dokumen dan Pengingat   |      7 |     4 |     3 |
+  | Cuti dan Izin                       |      3 |     3 |     0 |
+  | Permintaan Material                 |      4 |     4 |     0 |
+  | Konfigurasi pengujian               |      1 |     1 |     0 |
+  +-------------------------------------+--------+-------+-------+
+  | TOTAL                               |     64 |    57 |     7 |
+  +-------------------------------------+--------+-------+-------+
+
+  Persentase lulus : 89.06% (57/64)
+  Durasi total uji : 17.82 detik
+====================================================================================================
